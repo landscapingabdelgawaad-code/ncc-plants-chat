@@ -80,6 +80,7 @@ input[type=file]{display:none}
   </div>
 </div>
 <div id="foot">الإجابات استرشادية ومش بديل عن زيارة المشتل.<div id="nums">أرقام المشتل: <a href="https://wa.me/201080703001" target="_blank" rel="noopener">01080703001</a> <a href="https://wa.me/201080703002" target="_blank" rel="noopener">01080703002</a> <a href="https://wa.me/201080703003" target="_blank" rel="noopener">01080703003</a> <a href="https://wa.me/201080703004" target="_blank" rel="noopener">01080703004</a></div></div>
+<script src="/ncc-assistant-addons.js"></script>
 <script>
 
 const PLANT=(new URLSearchParams(location.search)).get('plant')||'';
@@ -97,6 +98,22 @@ const log=document.getElementById('log'), txt=document.getElementById('txt'), se
 const attachBox=document.getElementById('attach');
 let pending=null, prevId=sessionStorage.getItem('ncc_prev')||null, busy=false, lastPayload=null;
 let history=[]; try{ history=JSON.parse(sessionStorage.getItem('ncc_hist')||'[]'); }catch(e){ history=[]; }
+
+/* ===== إضافات المساعد (ذاكرة + ضغط) — من غير ما تعطّل الصفحة لو الملف مش موجود ===== */
+function modelHistory(){
+  try{
+    if(!window.NCCAddons) return history.slice(-6);
+    var msgs = history.map(function(h){ return {role:h.role, content:h.text}; });
+    var packed = NCCAddons.Headroom.compress(msgs, {keep:4}).messages;
+    var out = packed.map(function(m){ return {role:m.role, text:m.content}; });
+    var mem = NCCAddons.Memory.prompt();
+    if(mem) out.unshift({role:'system', text:mem});
+    return out;
+  }catch(e){ return history.slice(-6); }
+}
+function rememberTurn(q, a){
+  try{ if(window.NCCAddons) NCCAddons.Memory.observe(q||'', a||''); }catch(e){}
+}
 function pushHist(role,text){ if(!text) return; history.push({role,text:String(text).slice(0,600)}); if(history.length>8) history=history.slice(-8); try{ sessionStorage.setItem('ncc_hist',JSON.stringify(history)); }catch(e){} }
 
 function clean(t){
@@ -253,7 +270,7 @@ recBtn.onclick=async()=>{
 
 async function send(payload){
   if(busy) return;
-  payload = payload || { text: txt.value.trim(), media: pending, prev: prevId, history: history.slice(-6) };
+  payload = payload || { text: txt.value.trim(), media: pending, prev: prevId, history: modelHistory() };
   if(!payload.text && !payload.media) return;
   busy=true; sendBtn.disabled=true; lastPayload=payload;
   if(!payload.__retry){
@@ -270,7 +287,7 @@ async function send(payload){
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});
     const d=await r.json();
     wait.remove();
-    if(d.ok){ track('question',{kind: payload.media?payload.media.type:'text', model:d.model||null}); const out=clean(d.text); add('bot', out); pushHist('user', payload.text||'(ملف)'); pushHist('assistant', out); if(d.id){ prevId=d.id; sessionStorage.setItem('ncc_prev',d.id); } }
+    if(d.ok){ track('question',{kind: payload.media?payload.media.type:'text', model:d.model||null}); const out=clean(d.text); add('bot', out); pushHist('user', payload.text||'(ملف)'); pushHist('assistant', out); rememberTurn(payload.text, out); if(d.id){ prevId=d.id; sessionStorage.setItem('ncc_prev',d.id); } }
     else {
       const w=add('bot', d.error||'حصل خطأ.');
       const b=document.createElement('button'); b.className='retry'; b.textContent='جرّب تاني';
