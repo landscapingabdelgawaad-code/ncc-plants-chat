@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>مساعد النباتات — مشاتل القاهرة الجديدة</title>
+<style>
+:root{--bg:#06100c;--card:#0e1f18;--line:#1e3b2f;--txt:#e8f5ee;--dim:#9fc7b3;--acc:#3ddc84;--acc2:#1f8f52}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#0d211a,#08150f)}
+header b{font-size:16px}
+header small{color:var(--dim);font-size:12px;display:block}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.75;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.me{align-self:flex-start;background:var(--acc2);color:#fff;border-bottom-right-radius:4px}
+.bot{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.sys{align-self:center;background:transparent;color:var(--dim);font-size:12px;text-align:center;max-width:95%}
+.thumb{max-width:180px;border-radius:10px;display:block;margin-top:6px}
+#composer{border-top:1px solid var(--line);padding:8px 10px 12px;background:#08150f}
+#row{display:flex;gap:8px;align-items:flex-end}
+#txt{flex:1;background:#0e1f18;border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:11px 13px;font-size:15px;font-family:inherit;resize:none;max-height:110px;line-height:1.5}
+#txt::placeholder{color:#6f9482}
+button{background:var(--acc);color:#04150c;border:0;border-radius:12px;padding:11px 14px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.45}
+.retry{background:#12301f;color:var(--acc);border:1px solid #1e3b2f;font-size:13px;padding:7px 12px;margin-top:6px}
+.tools{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tools label,.tools .rec{background:#0e1f18;border:1px solid var(--line);color:var(--dim);border-radius:11px;padding:8px 11px;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.tools .rec.on{background:#3a1414;border-color:#7c2b2b;color:#ffb4b4}
+input[type=file]{display:none}
+#attach{margin-top:8px;font-size:12px;color:var(--dim);display:none;align-items:center;gap:8px}
+#attach img,#attach video{max-height:80px;border-radius:8px}
+#hits{display:none;text-align:center;font-size:11px;color:var(--dim);padding:6px 14px 0}
+#priv{color:#6f9482;font-size:11px;line-height:1.5;margin-top:8px;text-align:center}
+
+#chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.chip{background:#0e1f18;border:1px solid #1e3b2f;color:#9fc7b3;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.chip:hover{border-color:#3ddc84;color:#e8f5ee}
+#hits{display:block;text-align:center;font-size:12px;color:#9fc7b3;padding:6px 14px 0}
+#hits b{color:#3ddc84}
+#nums{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center;margin-top:3px;direction:ltr}
+#foot{color:#5d7d6d;font-size:11px;text-align:center;padding:6px 14px 10px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div style="font-size:22px">🌿</div>
+  <div><b>مساعد النباتات</b><small>مشاتل القاهرة الجديدة — أسعار وطرق رعاية ونصايح، اسأل براحتك</small></div>
+</header>
+<div id="hits"></div>
+<div id="log">
+  <div class="msg bot" id="welcome">أهلاً بيك 🌿 أنا مساعد النباتات بتاع مشاتل القاهرة الجديدة.
+
+اسألني بأي حاجة عن النباتات:
+• «بكام الفيكس لسان عصفور؟» — أقولك كل المقاسات والأسعار من القائمة
+• «إزاي أعتني بالدراسينا؟» — إضاءة وري وتربة وتسميد
+• «أوراق البوتس بقت صفرا ليه؟» — ابعت صورة كمان وأقولك السبب والحل
+• «عايز نبات ظل للصالة» — أرشحلك نبات مناسب بسعره
+
+اكتب تحت، أو دوس على أي سؤال جاهز 👇</div>
+  <div id="chips">
+    <button class="chip" data-q="بكام الفيكس لسان عصفور؟">بكام الفيكس؟</button>
+    <button class="chip" data-q="إزاي أعتني بالدراسينا؟">رعاية الدراسينا</button>
+    <button class="chip" data-q="عايز نبات ظل للصالة">نبات ظل للصالة</button>
+    <button class="chip" data-q="أوراق البوتس بقت صفرا ليه؟">أوراق البوتس صفرا</button>
+  </div>
+</div>
+<div id="composer">
+  <div id="attach"></div>
+  <div id="row">
+    <textarea id="txt" rows="1" placeholder="اكتب سؤالك… مثلاً: أوراق البوتس بتبقى صفرا ليه؟"></textarea>
+    <button id="send">إرسال</button>
+  </div>
+  <div id="priv">الصور والمحادثات بتتبعت لمزود الذكاء الاصطناعي لتشخيص المشكلة، ومش بنحفظها عندنا.</div>
+  <div class="tools">
+    <label for="fimg">📷 صورة</label><input id="fimg" type="file" accept="image/*">
+    <label for="fvid">🎥 فيديو</label><input id="fvid" type="file" accept="video/*">
+    <div class="rec" id="rec">🎤 تسجيل صوت</div>
+  </div>
+</div>
+<div id="foot">الإجابات استرشادية ومش بديل عن زيارة المشتل.<div id="nums">أرقام المشتل: <a href="https://wa.me/201080703001" target="_blank" rel="noopener">01080703001</a> <a href="https://wa.me/201080703002" target="_blank" rel="noopener">01080703002</a> <a href="https://wa.me/201080703003" target="_blank" rel="noopener">01080703003</a> <a href="https://wa.me/201080703004" target="_blank" rel="noopener">01080703004</a></div></div>
+<script>
+
+const PLANT=(new URLSearchParams(location.search)).get('plant')||'';
+function sid(){ try{ let s=sessionStorage.getItem('ncc_sid'); if(!s){ s=Math.random().toString(36).slice(2)+Date.now().toString(36); sessionStorage.setItem('ncc_sid',s);} return s; }catch(e){ return null; } }
+function track(ev,meta){
+  try{
+    const body=JSON.stringify({event:ev, plant:PLANT, session:sid(), meta:meta||null});
+    if(navigator.sendBeacon) navigator.sendBeacon('/api/track', body);
+    else fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true});
+  }catch(e){}
+}
+track('chat_open');
+
+const log=document.getElementById('log'), txt=document.getElementById('txt'), sendBtn=document.getElementById('send');
+const attachBox=document.getElementById('attach');
+let pending=null, prevId=sessionStorage.getItem('ncc_prev')||null, busy=false, lastPayload=null;
+let history=[]; try{ history=JSON.parse(sessionStorage.getItem('ncc_hist')||'[]'); }catch(e){ history=[]; }
+function pushHist(role,text){ if(!text) return; history.push({role,text:String(text).slice(0,600)}); if(history.length>8) history=history.slice(-8); try{ sessionStorage.setItem('ncc_hist',JSON.stringify(history)); }catch(e){} }
+
+function clean(t){
+  return String(t||'')
+    .replace(/\*\*/g,'')
+    .replace(/(^|[\s(])\*(?=\S)/g,'$1')
+    .replace(/^#{1,6}\s*/gm,'')
+    .replace(/^\s*[-*]\s+/gm,'• ')
+    .replace(/`/g,'');
+}
+function add(cls,text,thumbUrl,kind){
+  const d=document.createElement('div'); d.className='msg '+cls; d.textContent=text;
+  if(thumbUrl){ const m=kind==='video'?document.createElement('video'):document.createElement('img');
+    m.src=thumbUrl; if(m.tagName==='VIDEO') m.controls=true; m.className='thumb'; d.appendChild(m); }
+  log.appendChild(d); log.scrollTop=log.scrollHeight; return d;
+}
+function clearAttach(){ pending=null; attachBox.style.display='none'; attachBox.innerHTML=''; }
+function setAttach(type,mime,data,url,label){
+  pending={type,mime,data}; attachBox.innerHTML='';
+  const m=type==='image'?document.createElement('img'):(type==='video'?document.createElement('video'):document.createElement('span'));
+  if(type!=='audio'){ m.src=url; if(type==='video') m.controls=true; }
+  else m.textContent='🎤 ';
+  const s=document.createElement('span'); s.textContent=label+' ✓ (اضغط ✕ للإلغاء)';
+  const x=document.createElement('b'); x.textContent='✕'; x.style.cursor='pointer'; x.onclick=clearAttach;
+  attachBox.append(m,s,x); attachBox.style.display='flex';
+}
+function b64(blob){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(blob);});}
+
+document.getElementById('fimg').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image(); img.src=URL.createObjectURL(f); await img.decode();
+  const max=1400, sc=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas'); c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));
+  setAttach('image','image/jpeg', await b64(blob), c.toDataURL('image/jpeg',0.5),'صورة');
+  e.target.value='';
+};
+/* ---------- ضغط الفيديو في المتصفح (canvas + MediaRecorder) ---------- */
+const VID_TARGET=14.5*1024*1024;
+function vidMime(){
+  const list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(const m of list){ try{ if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
+  return '';
+}
+function shrinkVideo(file,target,onProgress){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file), v=document.createElement('video');
+    v.src=url; v.preload='auto'; v.playsInline=true; v.setAttribute('playsinline','');
+    v.style.cssText='position:fixed;inset-inline-start:-9999px;top:0;width:2px;height:2px;opacity:0';
+    document.body.appendChild(v);
+    let cleaned=false;
+    const cleanup=()=>{ if(cleaned) return; cleaned=true; try{v.pause();}catch(e){} try{URL.revokeObjectURL(url);}catch(e){} try{v.remove();}catch(e){} };
+    const fail=()=>{ cleanup(); reject(new Error('shrink failed')); };
+    const loadGuard=setTimeout(fail,20000);
+    v.onerror=()=>{ clearTimeout(loadGuard); fail(); };
+    v.onloadedmetadata=async()=>{
+      clearTimeout(loadGuard);
+      try{
+        const dur=(isFinite(v.duration)&&v.duration>0)?v.duration:0;
+        const mime=vidMime();
+        if(!dur||!v.videoWidth||!v.videoHeight||!mime||!HTMLCanvasElement.prototype.captureStream||!window.MediaRecorder) return fail();
+        const sc=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));
+        const cw=Math.max(2,Math.round(v.videoWidth*sc/2)*2), ch=Math.max(2,Math.round(v.videoHeight*sc/2)*2);
+        const c=document.createElement('canvas'); c.width=cw; c.height=ch;
+        const ctx=c.getContext('2d');
+        const stream=c.captureStream(30);
+        let actx=null;
+        try{
+          const AC=window.AudioContext||window.webkitAudioContext;
+          actx=new AC();
+          const asrc=actx.createMediaElementSource(v), adst=actx.createMediaStreamDestination(), gain=actx.createGain();
+          gain.gain.value=0; asrc.connect(adst); asrc.connect(gain); gain.connect(actx.destination);
+          adst.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+          if(actx.state==='suspended') await actx.resume();
+        }catch(e){ actx=null; }
+        let br=Math.round(target*8*0.85/dur); br=Math.max(120000,Math.min(4000000,br));
+        const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:br,audioBitsPerSecond:64000});
+        const chunks=[]; rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+        let raf=0, done=false;
+        const stopAll=()=>{ if(done) return; done=true; try{cancelAnimationFrame(raf);}catch(e){} try{ if(rec.state!=='inactive') rec.stop(); }catch(e){} try{ stream.getTracks().forEach(t=>t.stop()); }catch(e){} };
+        const ended=new Promise(r=>{ rec.onstop=r; rec.onerror=()=>r(); });
+        const draw=()=>{ if(done) return; try{ctx.drawImage(v,0,0,cw,ch);}catch(e){} if(onProgress) onProgress(Math.min(0.99,v.currentTime/dur)); raf=requestAnimationFrame(draw); };
+        v.onended=stopAll;
+        rec.start(1000);
+        try{ await v.play(); }catch(err1){ try{ v.muted=true; await v.play(); }catch(err2){ return fail(); } }
+        draw();
+        const guard=setTimeout(stopAll,Math.min(900000,dur*1000+20000));
+        await ended; clearTimeout(guard);
+        cleanup();
+        try{ if(actx) actx.close(); }catch(e){}
+        const out=new Blob(chunks,{type:mime.split(';')[0]});
+        if(!out.size) return reject(new Error('shrink empty'));
+        if(onProgress) onProgress(1);
+        resolve(out);
+      }catch(err){ fail(); }
+    };
+  });
+}
+document.getElementById('fvid').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  e.target.value='';
+  if(f.size<=VID_TARGET){ setAttach('video',f.type||'video/mp4', await b64(f), URL.createObjectURL(f),'فيديو'); return; }
+  sendBtn.disabled=true;
+  const note=add('sys','بيتم ضغط الفيديو…');
+  let out=null;
+  try{ out=await shrinkVideo(f,VID_TARGET,p=>{ note.textContent='بيتم ضغط الفيديو… '+Math.round(p*100)+'%'; }); }catch(err){ out=null; }
+  note.remove(); sendBtn.disabled=false;
+  if(!out && f.size>18*1024*1024){ add('sys','الفيديو كبير ('+(f.size/1048576).toFixed(1)+' ميجا). صوّر مقطع أقصر من ٣٠ ثانية أو ابعت صورة.'); return; }
+  const file=out||f;
+  setAttach('video',file.type||'video/mp4', await b64(file), URL.createObjectURL(file),'فيديو');
+};
+
+/* ---------- WAV recorder (16kHz mono PCM) ---------- */
+function encodeWav(samples, rate){
+  const buf=new ArrayBuffer(44+samples.length*2), v=new DataView(buf);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  w(0,'RIFF'); v.setUint32(4,36+samples.length*2,true); w(8,'WAVE'); w(12,'fmt ');
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  w(36,'data'); v.setUint32(40,samples.length*2,true);
+  let o=44;
+  for(let i=0;i<samples.length;i++){ let s=Math.max(-1,Math.min(1,samples[i])); v.setInt16(o, s<0?s*0x8000:s*0x7FFF, true); o+=2; }
+  return new Blob([buf],{type:'audio/wav'});
+}
+function resample(chunks, inRate, outRate){
+  let len=0; for(const c of chunks) len+=c.length;
+  const all=new Float32Array(len); let o=0; for(const c of chunks){ all.set(c,o); o+=c.length; }
+  if(inRate===outRate) return all;
+  const ratio=inRate/outRate, n=Math.floor(len/ratio), out=new Float32Array(n);
+  for(let i=0;i<n;i++){ const p=i*ratio, i0=Math.floor(p), i1=Math.min(i0+1,len-1), f=p-i0; out[i]=all[i0]*(1-f)+all[i1]*f; }
+  return out;
+}
+let recCtl=null, recBtn=document.getElementById('rec');
+recBtn.onclick=async()=>{
+  if(recCtl){ recCtl.stop(); return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1, echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AC(); const src=ctx.createMediaStreamSource(stream);
+    const proc=ctx.createScriptProcessor(4096,1,1); const chunks=[];
+    proc.onaudioprocess=e=>chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    const mute=ctx.createGain(); mute.gain.value=0; src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+    recBtn.classList.add('on'); recBtn.textContent='⏹ وقّف التسجيل';
+    const rate=ctx.sampleRate; recCtl={ stop(){ proc.disconnect(); src.disconnect(); stream.getTracks().forEach(t=>t.stop()); ctx.close();
+      recCtl=null; recBtn.classList.remove('on'); recBtn.textContent='🎤 تسجيل صوت';
+      const pcm=resample(chunks, rate||48000, 16000);
+      if(pcm.length<8000){ add('sys','التسجيل قصير أوي، جرّب تسجل تاني.'); return; }
+      const blob=encodeWav(pcm,16000);
+      b64(blob).then(d=>setAttach('audio','audio/wav',d,'','تسجيل صوتي ('+Math.round(pcm.length/16000)+' ثانية)'));
+    }};
+  }catch(err){ add('sys','مش قادر أفتح المايك. اسمح للمتصفح باستخدام المايك وحاول تاني.'); }
+};
+
+async function send(payload){
+  if(busy) return;
+  payload = payload || { text: txt.value.trim(), media: pending, prev: prevId, history: history.slice(-6) };
+  if(!payload.text && !payload.media) return;
+  busy=true; sendBtn.disabled=true; lastPayload=payload;
+  if(!payload.__retry){
+    add('me', payload.text || '(ملف)');
+    if(payload.media && payload.media.type!=='audio') add('me','', 'data:'+payload.media.mime+';base64,'+payload.media.data, payload.media.type);
+    else if(payload.media) add('me','🎤 تسجيل صوتي');
+    clearAttach(); txt.value=''; txt.style.height='auto';
+  }
+  const wait=add('sys','بيدور في قائمة الأسعار…');
+  const step2=setTimeout(()=>{ wait.textContent='بيكتب الرد…'; }, 4000);
+  const step3=setTimeout(()=>{ wait.textContent='لسه شغال… (الصور والفيديو بياخدوا وقت أطول)'; }, 14000);
+  const ctl=new AbortController(); const abort=setTimeout(()=>ctl.abort(), 80000);
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:ctl.signal});
+    const d=await r.json();
+    wait.remove();
+    if(d.ok){ track('question',{kind: payload.media?payload.media.type:'text', model:d.model||null}); const out=clean(d.text); add('bot', out); pushHist('user', payload.text||'(ملف)'); pushHist('assistant', out); if(d.id){ prevId=d.id; sessionStorage.setItem('ncc_prev',d.id); } }
+    else {
+      const w=add('bot', d.error||'حصل خطأ.');
+      const b=document.createElement('button'); b.className='retry'; b.textContent='جرّب تاني';
+      b.onclick=()=>{ w.remove(); send(Object.assign({},payload,{__retry:true})); };
+      w.appendChild(b);
+    }
+  }catch(e){
+    wait.remove();
+    const w=add('bot','الرد اتأخر أوي. جرّب تاني أو ابعت على واتساب 01080703003 (https://wa.me/201080703003).');
+    const b=document.createElement('button'); b.className='retry'; b.textContent='جرّب تاني';
+    b.onclick=()=>{ w.remove(); send(Object.assign({},payload,{__retry:true})); };
+    w.appendChild(b);
+  }
+  clearTimeout(step2); clearTimeout(step3); clearTimeout(abort); busy=false; sendBtn.disabled=false;
+}
+sendBtn.onclick=()=>send();
+txt.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); }});
+txt.addEventListener('input',()=>{ txt.style.height='auto'; txt.style.height=Math.min(110,txt.scrollHeight)+'px'; });
+
+/* ---------- عدّاد الزوار (حالي + إجمالي) ---------- */
+(function(){
+  const el=document.getElementById('hits'); if(!el) return;
+  let counted=false;
+  try{ counted = sessionStorage.getItem('ncc_hit')==='1'; }catch(e){}
+  function sid(){
+    try{ let s=sessionStorage.getItem('ncc_sid'); if(!s){ s=Math.random().toString(36).slice(2)+Date.now().toString(36); sessionStorage.setItem('ncc_sid',s);} return s; }catch(e){ return null; }
+  }
+  function paint(d){
+    if(!d||!d.ok) return;
+    el.innerHTML='🟢 <b>'+Number(d.online||0).toLocaleString('en-US')+'</b> معانا دلوقتي · إجمالي الزيارات <b>'+Number(d.total||0).toLocaleString('en-US')+'</b> · النهارده <b>'+Number(d.today||0).toLocaleString('en-US')+'</b>';
+  }
+  function load(){
+    const c=new AbortController(); const t=setTimeout(function(){c.abort();},7000);
+    fetch('/api/hit?sid='+encodeURIComponent(sid()||'')+(counted?'&inc=0':'&inc=1'),{signal:c.signal,cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(d){ if(!d||!d.ok) return; try{ sessionStorage.setItem('ncc_hit','1'); }catch(e){} counted=true; paint(d); })
+      .catch(function(){})
+      .finally(function(){ clearTimeout(t); });
+  }
+  load(); setInterval(load, 30000);
+})();
+
+/* ---------- أسئلة جاهزة ---------- */
+document.querySelectorAll('.chip').forEach(function(b){
+  b.onclick=function(){ const q=b.getAttribute('data-q')||b.textContent; txt.value=q; send(); };
+});
+</script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4528bca52699428da23603c1c8c61387"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
